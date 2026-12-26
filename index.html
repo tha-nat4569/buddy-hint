@@ -139,22 +139,20 @@
   </div>
 
   <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
     import {
       getFirestore, doc, setDoc, getDoc, updateDoc, onSnapshot,
       collection, serverTimestamp, runTransaction
-    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 
-    // =========================================================
-    // 1) นำ firebaseConfig จากโปรเจกต์ Firebase ของคุณมาวางที่นี่
-    // =========================================================
     const firebaseConfig = {
-      apiKey: "YOUR_API_KEY",
-      authDomain: "YOUR_PROJECT.firebaseapp.com",
-      projectId: "YOUR_PROJECT_ID",
-      storageBucket: "YOUR_PROJECT.appspot.com",
-      messagingSenderId: "YOUR_SENDER_ID",
-      appId: "YOUR_APP_ID"
+      apiKey: "AIzaSyAXof3qX-xPkf4PFLMZkJclz7F2R1NwPrk",
+      authDomain: "fineday-9103b.firebaseapp.com",
+      projectId: "fineday-9103b",
+      storageBucket: "fineday-9103b.firebasestorage.app",
+      messagingSenderId: "267098569470",
+      appId: "1:267098569470:web:13aa2ea179a5da386ac3af",
+      measurementId: "G-KG5G45YFP2"
     };
 
     const app = initializeApp(firebaseConfig);
@@ -278,7 +276,7 @@
         connectRoom(roomCode, playerId, nickname);
       } catch (err) {
         console.error(err);
-        showAlert("เชื่อมต่อฐานข้อมูลไม่สำเร็จ กรุณาตรวจสอบ firebaseConfig และ Firestore Rules", "error");
+        showAlert("เชื่อมต่อฐานข้อมูลไม่สำเร็จ กรุณาตรวจสอบ Firestore Rules", "error");
       }
     };
 
