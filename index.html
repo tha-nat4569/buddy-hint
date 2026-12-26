@@ -2,142 +2,328 @@
 <html lang="th">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ระบบจับบัดดี้ - Buddy Hint Matching</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>🎄 ระบบจับบัดดี้ | Buddy Hint Christmas</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <style>
-    body { font-family: 'Prompt', sans-serif; }
-    .envelope-card { transition: transform 0.2s ease, box-shadow 0.2s ease; }
-    .envelope-card:hover:not(:disabled) { transform: translateY(-4px); }
-    @keyframes popIn {
-      0% { transform: scale(0.92); opacity: 0; }
-      100% { transform: scale(1); opacity: 1; }
+    :root {
+      --cream-bg: #FAF6F0;
+      --cream-card: rgba(255, 252, 247, 0.90);
+      --latte: #EADFD3;
+      --cocoa: #7A5C48;
+      --cocoa-dark: #4E392C;
+      --sage: #8C9A7F;
+      --berry: #B86B5B;
     }
-    .pop-in { animation: popIn 0.35s ease-out forwards; }
+
+    body {
+      font-family: 'Prompt', sans-serif;
+      background: linear-gradient(155deg, #FCF9F4 0%, #F4ECE1 50%, #EFE3D3 100%);
+      color: var(--cocoa-dark);
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* พื้นหลังหิมะและประกายดาวเคลื่อนไหว */
+    .snow-container {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .snowflake {
+      position: absolute;
+      top: -10vh;
+      color: #D9C8B4;
+      user-select: none;
+      opacity: 0.75;
+      animation: fall linear infinite, sway ease-in-out infinite;
+    }
+
+    .snowflake.light { color: #FFFFFF; opacity: 0.9; text-shadow: 0 0 6px rgba(212, 185, 150, 0.45); }
+    .snowflake.star { color: #C9A87C; opacity: 0.55; }
+
+    @keyframes fall {
+      0% { transform: translateY(-10vh) rotate(0deg); }
+      100% { transform: translateY(115vh) rotate(360deg); }
+    }
+
+    @keyframes sway {
+      0%, 100% { margin-left: 0px; }
+      50% { margin-left: 22px; }
+    }
+
+    @keyframes floatSoft {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.95) translateY(8px); opacity: 0; }
+      100% { transform: scale(1) translateY(0); opacity: 1; }
+    }
+
+    @keyframes envelopeReveal {
+      0% { transform: scale(0.9) rotate(-1deg); opacity: 0; }
+      60% { transform: scale(1.02) rotate(0.5deg); opacity: 1; }
+      100% { transform: scale(1) rotate(0deg); opacity: 1; }
+    }
+
+    .pop-in { animation: popIn 0.4s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    .envelope-reveal { animation: envelopeReveal 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    .float-soft { animation: floatSoft 3.5s ease-in-out infinite; }
+
+    /* การ์ดกระจกครีมอบอุ่น */
+    .glass-card {
+      background: var(--cream-card);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1.5px solid #EAE0D2;
+      box-shadow: 0 12px 32px -12px rgba(96, 70, 50, 0.12);
+    }
+
+    .input-cozy {
+      background: #FFFDFA;
+      border: 1.5px solid #E3D6C6;
+      color: #4E392C;
+      transition: all 0.2s ease;
+    }
+    .input-cozy:focus {
+      outline: none;
+      border-color: #9C7A60;
+      box-shadow: 0 0 0 3px rgba(156, 122, 96, 0.18);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #8B6B53 0%, #6E523E 100%);
+      color: #FFFBF5;
+      box-shadow: 0 6px 16px -6px rgba(94, 68, 49, 0.45);
+      transition: transform 0.15s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+    }
+    .btn-primary:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 10px 20px -8px rgba(94, 68, 49, 0.5); }
+    .btn-primary:active:not(:disabled) { transform: scale(0.98); }
+
+    .btn-berry {
+      background: linear-gradient(135deg, #C07A68 0%, #A45E4E 100%);
+      color: #FFFBF5;
+      box-shadow: 0 6px 16px -6px rgba(164, 94, 78, 0.45);
+      transition: transform 0.15s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+    }
+    .btn-berry:hover:not(:disabled) { transform: translateY(-1px); }
+    .btn-berry:active:not(:disabled) { transform: scale(0.98); }
+
+    .envelope-card {
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+    .envelope-card:hover:not(:disabled) {
+      transform: translateY(-4px);
+      box-shadow: 0 10px 22px -10px rgba(122, 92, 72, 0.28);
+    }
+    .envelope-card:active:not(:disabled) { transform: scale(0.97); }
   </style>
 </head>
-<body class="bg-gradient-to-br from-indigo-50 via-white to-rose-50 min-h-screen text-slate-800">
-  <div class="max-w-3xl mx-auto px-4 py-8">
+<body class="relative">
+  <!-- Animated Christmas Background -->
+  <div id="snowContainer" class="snow-container" aria-hidden="true"></div>
+
+  <!-- Main Wrapper -->
+  <main class="relative z-10 max-w-2xl mx-auto px-4 sm:px-6 py-6 sm:py-10">
     <!-- Header -->
-    <header class="text-center mb-8">
-      <h1 class="text-3xl font-bold text-indigo-700">💌 ระบบจับบัดดี้</h1>
-      <p class="text-sm text-slate-500 mt-1">พิมพ์คำใบ้ เลือกกล่องจดหมาย และเปิดซองลับเฉพาะตัวเอง</p>
-      <div id="userBadge" class="hidden mt-3 inline-flex items-center gap-2 bg-white border border-indigo-100 rounded-full px-4 py-1.5 text-sm shadow-sm">
-        <span id="badgeText" class="font-medium text-indigo-700"></span>
-        <button id="logoutBtn" class="text-xs text-rose-600 hover:underline ml-2">ออกจากห้อง</button>
+    <header class="text-center mb-6 sm:mb-8">
+      <div class="inline-flex items-center gap-1.5 bg-[#FFFBF5]/85 border border-[#E6DACB] rounded-full px-3.5 py-1 text-xs font-medium text-[#8B6B53] mb-3 shadow-sm">
+        <span>🎄</span>
+        <span>Merry Christmas Buddy</span>
+        <span>✨</span>
+      </div>
+      <h1 class="text-2xl sm:text-4xl font-bold tracking-tight text-[#4E392C]">
+        ระบบจับบัดดี้ 💌
+      </h1>
+      <p class="text-xs sm:text-sm text-[#8C725F] mt-1.5 leading-relaxed">
+        พิมพ์คำใบ้ เลือกกล่องจดหมาย และเปิดซองลับเฉพาะตัวเอง
+      </p>
+
+      <!-- User Badge -->
+      <div id="userBadge" class="hidden mt-4 inline-flex items-center gap-2 bg-[#FFFBF5]/95 border border-[#E3D6C6] rounded-full px-4 py-1.5 text-xs sm:text-sm shadow-sm">
+        <span class="w-2 h-2 rounded-full bg-[#8C9A7F]"></span>
+        <span id="badgeText" class="font-medium text-[#5A4232]"></span>
+        <button id="logoutBtn" class="text-xs text-[#A45E4E] hover:underline font-medium ml-2 pl-2 border-l border-[#E3D6C6]">
+          ออกจากห้อง
+        </button>
       </div>
     </header>
 
-    <!-- Notification -->
-    <div id="alertBox" class="hidden mb-4 p-3 rounded-xl text-sm font-medium"></div>
+    <!-- Notification Alert -->
+    <div id="alertBox" class="hidden mb-4 px-4 py-3 rounded-2xl text-xs sm:text-sm font-medium pop-in"></div>
 
     <!-- Phase 0: Join / Create Room -->
-    <section id="authSection" class="bg-white rounded-2xl shadow-sm border border-slate-100 p-6 pop-in">
-      <h2 class="text-lg font-semibold mb-4">เข้าร่วมหรือสร้างห้อง</h2>
+    <section id="authSection" class="glass-card rounded-3xl p-5 sm:p-8 pop-in">
+      <div class="flex items-center justify-between mb-5">
+        <h2 class="text-base sm:text-lg font-semibold text-[#4E392C]">เข้าร่วมหรือสร้างห้อง 🎀</h2>
+        <span class="text-lg">🍪</span>
+      </div>
+
       <div class="space-y-4">
         <div>
-          <label class="block text-sm font-medium text-slate-700 mb-1">รหัสห้อง (6 ตัวอักษร เช่น A1B2C3)</label>
+          <label class="block text-xs sm:text-sm font-medium text-[#6B5140] mb-1.5">
+            รหัสห้อง <span class="text-[#9E8470] font-normal">(6 ตัวอักษร เช่น A1B2C3)</span>
+          </label>
           <div class="flex gap-2">
             <input id="roomCodeInput" type="text" maxlength="10" placeholder="กรอกรหัสห้อง หรือกดสุ่ม"
-              class="flex-1 uppercase border border-slate-300 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-400">
+              class="input-cozy flex-1 uppercase rounded-2xl px-3.5 py-2.5 sm:py-3 text-sm sm:text-base tracking-wider font-medium">
             <button id="genCodeBtn" type="button"
-              class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-4 py-2 rounded-xl text-sm font-medium">
-              สุ่มรหัส
+              class="bg-[#EFE5D9] hover:bg-[#E5D7C6] text-[#5C4332] px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-medium whitespace-nowrap transition active:scale-95">
+              🎲 สุ่มรหัส
             </button>
           </div>
         </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4">
           <div>
-            <label class="block text-sm font-medium text-slate-700 mb-1">ชื่อเล่นของคุณ</label>
+            <label class="block text-xs sm:text-sm font-medium text-[#6B5140] mb-1.5">ชื่อเล่นของคุณ</label>
             <input id="nicknameInput" type="text" maxlength="24" placeholder="เช่น นนท์, มิ้นท์"
-              class="w-full border border-slate-300 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-400">
+              class="input-cozy w-full rounded-2xl px-3.5 py-2.5 sm:py-3 text-sm sm:text-base">
           </div>
           <div>
-            <label class="block text-sm font-medium text-slate-700 mb-1">PIN 4 หลัก (ไว้กันคนอื่นแอบเข้า)</label>
-            <input id="pinInput" type="password" inputmode="numeric" maxlength="4" placeholder="เช่น 1234"
-              class="w-full border border-slate-300 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-400">
+            <label class="block text-xs sm:text-sm font-medium text-[#6B5140] mb-1.5">
+              PIN 4 หลัก <span class="text-[#9E8470] font-normal">(กันคนแอบเข้า)</span>
+            </label>
+            <input id="pinInput" type="password" inputmode="numeric" maxlength="4" placeholder="••••"
+              class="input-cozy w-full rounded-2xl px-3.5 py-2.5 sm:py-3 text-sm sm:text-base tracking-widest">
           </div>
         </div>
+
         <button id="enterRoomBtn"
-          class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2.5 rounded-xl transition">
-          เข้าสู่ห้องจับบัดดี้
+          class="btn-primary w-full font-semibold py-3 sm:py-3.5 rounded-2xl text-sm sm:text-base mt-2">
+          เข้าสู่ห้องจับบัดดี้ 🎁
         </button>
       </div>
     </section>
 
     <!-- Phase 1: Submit Hint -->
-    <section id="hintSection" class="hidden bg-white rounded-2xl shadow-sm border border-slate-100 p-6 pop-in">
-      <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
-        <h2 class="text-lg font-semibold">ขั้นตอนที่ 1: พิมพ์คำใบ้ของคุณ</h2>
-        <span id="hintProgress" class="text-xs font-medium bg-indigo-50 text-indigo-700 px-3 py-1 rounded-full"></span>
+    <section id="hintSection" class="hidden glass-card rounded-3xl p-5 sm:p-8 pop-in">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <h2 class="text-base sm:text-lg font-semibold text-[#4E392C]">1. พิมพ์คำใบ้ของคุณ ✍️</h2>
+        <span id="hintProgress" class="text-xs font-medium bg-[#EFE6DA] text-[#6E523E] px-3 py-1 rounded-full border border-[#E2D4C3]"></span>
       </div>
 
-      <p class="text-sm text-slate-600 mb-3">คำใบ้นี้จะถูกซ่อนไว้ จนกว่าทุกคนจะส่งครบและเลือกกล่องจดหมายเสร็จ</p>
-      <textarea id="hintInput" rows="3" maxlength="300" placeholder="พิมพ์คำใบ้เกี่ยวกับตัวคุณ เช่น ชอบดื่มชาไทย สีโปรดคือสีเขียว..."
-        class="w-full border border-slate-300 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-400"></textarea>
-      <div class="flex items-center justify-between mt-3">
-        <span id="hintSavedStatus" class="text-xs text-emerald-600 font-medium"></span>
+      <p class="text-xs sm:text-sm text-[#846A58] mb-3 leading-relaxed">
+        คำใบ้นี้จะถูกเก็บเป็นความลับ จนกว่าทุกคนจะส่งครบและเลือกกล่องจดหมายเสร็จ
+      </p>
+
+      <textarea id="hintInput" rows="3" maxlength="300" placeholder="พิมพ์คำใบ้เกี่ยวกับตัวคุณ เช่น ชอบดื่มโกโก้ร้อน สีโปรดคือสีครีม..."
+        class="input-cozy w-full rounded-2xl px-4 py-3 text-sm sm:text-base resize-none"></textarea>
+
+      <div class="flex items-center justify-between gap-3 mt-3">
+        <span id="hintSavedStatus" class="text-xs text-[#697B5C] font-medium"></span>
         <button id="saveHintBtn"
-          class="bg-indigo-600 hover:bg-indigo-700 text-white px-5 py-2 rounded-xl text-sm font-semibold">
-          บันทึกคำใบ้
+          class="btn-primary px-5 sm:px-6 py-2.5 rounded-2xl text-xs sm:text-sm font-semibold">
+          บันทึกคำใบ้ 🧦
         </button>
       </div>
 
-      <hr class="my-5 border-slate-100" />
-      <h3 class="text-sm font-semibold text-slate-700 mb-2">รายชื่อคนในห้อง</h3>
-      <ul id="hintPlayerList" class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm"></ul>
+      <div class="my-6 border-t border-dashed border-[#E2D4C3]"></div>
 
-      <div id="hostStartPickWrap" class="hidden mt-5 pt-4 border-t border-slate-100 text-center">
+      <h3 class="text-xs sm:text-sm font-semibold text-[#6B5140] mb-3">รายชื่อเพื่อนในห้อง</h3>
+      <ul id="hintPlayerList" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs sm:text-sm"></ul>
+
+      <div id="hostStartPickWrap" class="hidden mt-6 pt-5 border-t border-dashed border-[#E2D4C3] text-center">
         <button id="startPickBtn"
-          class="bg-rose-600 hover:bg-rose-700 text-white px-6 py-2.5 rounded-xl text-sm font-semibold shadow-sm">
-          🔒 ปิดรับคำใบ้และเปิดกล่องจดหมายให้ทุกคนเลือก
+          class="btn-berry w-full sm:w-auto px-6 py-3 rounded-2xl text-xs sm:text-sm font-semibold">
+          🔒 ปิดรับคำใบ้และเปิดกล่องจดหมาย
         </button>
-        <p class="text-xs text-slate-400 mt-2">ต้องมีผู้เล่นอย่างน้อย 2 คน และทุกคนส่งคำใบ้ครบแล้ว</p>
+        <p class="text-[11px] sm:text-xs text-[#9A806C] mt-2">
+          ต้องมีผู้เล่นอย่างน้อย 2 คน และทุกคนส่งคำใบ้ครบแล้ว
+        </p>
       </div>
     </section>
 
     <!-- Phase 2: Pick Mailbox -->
-    <section id="pickSection" class="hidden bg-white rounded-2xl shadow-sm border border-slate-100 p-6 pop-in">
-      <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
-        <h2 class="text-lg font-semibold">ขั้นตอนที่ 2: เลือกกล่องจดหมาย</h2>
-        <span id="pickProgress" class="text-xs font-medium bg-rose-50 text-rose-700 px-3 py-1 rounded-full"></span>
+    <section id="pickSection" class="hidden glass-card rounded-3xl p-5 sm:p-8 pop-in">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <h2 class="text-base sm:text-lg font-semibold text-[#4E392C]">2. เลือกกล่องจดหมาย 📬</h2>
+        <span id="pickProgress" class="text-xs font-medium bg-[#F4E3DE] text-[#9E5949] px-3 py-1 rounded-full border border-[#E8CEC6]"></span>
       </div>
-      <p id="pickInstruction" class="text-sm text-slate-600 mb-4">
-        เลือกได้ 1 กล่อง (ระบบจะป้องกันไม่ให้เลือกกล่องของตัวเอง) เมื่อทุกคนเลือกครบแล้วจึงจะเปิดซองพร้อมกันได้
+
+      <p id="pickInstruction" class="text-xs sm:text-sm text-[#846A58] mb-5 leading-relaxed">
+        เลือกได้ 1 กล่อง (ระบบกันไม่ให้เลือกของตัวเอง) เมื่อครบทุกคนแล้วจะเปิดซองพร้อมกันได้
       </p>
 
-      <div id="mailboxGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-4"></div>
+      <div id="mailboxGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4"></div>
 
-      <hr class="my-5 border-slate-100" />
-      <h3 class="text-sm font-semibold text-slate-700 mb-2">สถานะการเลือก</h3>
-      <ul id="pickPlayerList" class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm"></ul>
+      <div class="my-6 border-t border-dashed border-[#E2D4C3]"></div>
+
+      <h3 class="text-xs sm:text-sm font-semibold text-[#6B5140] mb-3">สถานะการเลือก</h3>
+      <ul id="pickPlayerList" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs sm:text-sm"></ul>
     </section>
 
     <!-- Phase 3: Reveal Secret Hint -->
-    <section id="revealSection" class="hidden bg-white rounded-2xl shadow-sm border border-slate-100 p-6 text-center pop-in">
-      <h2 class="text-xl font-bold text-indigo-700 mb-1">🎉 ทุกคนเลือกกล่องครบแล้ว!</h2>
-      <p class="text-sm text-slate-500 mb-6">กดเปิดซองด้านล่างเพื่อดูคำใบ้ของคุณ (ห้ามให้คนอื่นแอบดูหน้าจอนะ!)</p>
+    <section id="revealSection" class="hidden glass-card rounded-3xl p-6 sm:p-10 text-center pop-in">
+      <div class="inline-block text-2xl sm:text-3xl mb-1 float-soft">🎄</div>
+      <h2 class="text-lg sm:text-2xl font-bold text-[#4E392C] mb-1">ทุกคนเลือกกล่องครบแล้ว!</h2>
+      <p class="text-xs sm:text-sm text-[#8C725F] mb-6">
+        กดเปิดซองด้านล่างเพื่อดูคำใบ้ของคุณ (ระวังคนข้าง ๆ แอบดูน้า 🤫)
+      </p>
 
-      <div id="envelopeClosed" class="max-w-sm mx-auto bg-gradient-to-br from-rose-100 to-indigo-100 border-2 border-dashed border-indigo-300 rounded-2xl p-8">
-        <div class="text-5xl mb-3">✉️</div>
+      <div id="envelopeClosed" class="max-w-xs sm:max-w-sm mx-auto bg-gradient-to-br from-[#FAF2E7] to-[#EFE3D4] border-2 border-dashed border-[#D6C1AA] rounded-3xl p-7 sm:p-9 shadow-inner">
+        <div class="text-5xl sm:text-6xl mb-4 float-soft">✉️</div>
         <button id="openEnvelopeBtn"
-          class="bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-2.5 rounded-xl font-semibold shadow">
-          เปิดซองจดหมายลับ
+          class="btn-primary w-full sm:w-auto px-7 py-3 rounded-2xl text-sm font-semibold">
+          เปิดซองจดหมายลับ 🎀
         </button>
       </div>
 
-      <div id="envelopeOpened" class="hidden max-w-md mx-auto bg-amber-50 border border-amber-200 rounded-2xl p-6 pop-in">
-        <p class="text-xs font-semibold uppercase tracking-wide text-amber-700 mb-2">คำใบ้ที่คุณจับได้</p>
-        <p id="secretHintText" class="text-lg font-medium text-slate-800 whitespace-pre-wrap leading-relaxed"></p>
+      <div id="envelopeOpened" class="hidden max-w-md mx-auto bg-[#FFFBF2] border-2 border-[#E3CFAF] rounded-3xl p-6 sm:p-8 shadow-sm envelope-reveal">
+        <div class="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#9A744C] bg-[#F5EBD9] px-3 py-1 rounded-full mb-3">
+          <span>✨</span>
+          <span>คำใบ้ที่คุณจับได้</span>
+          <span>✨</span>
+        </div>
+        <p id="secretHintText" class="text-base sm:text-xl font-medium text-[#4E392C] whitespace-pre-wrap leading-relaxed py-2"></p>
         <button id="hideEnvelopeBtn"
-          class="mt-5 bg-slate-800 hover:bg-slate-900 text-white px-5 py-2 rounded-xl text-sm font-medium">
+          class="mt-6 bg-[#5E4636] hover:bg-[#493528] text-[#FFFBF5] px-6 py-2.5 rounded-2xl text-xs sm:text-sm font-medium transition active:scale-95">
           🙈 ซ่อนคำใบ้
         </button>
       </div>
     </section>
-  </div>
 
+    <footer class="text-center mt-8 text-[11px] text-[#A28B77]">
+      Warm Christmas Edition • Buddy Hint
+    </footer>
+  </main>
+
+  <!-- Create Animated Snowflakes & Stars -->
+  <script>
+    (function createChristmasBg() {
+      const container = document.getElementById("snowContainer");
+      const symbols = [
+        { char: "❄", cls: "light" },
+        { char: "•", cls: "" },
+        { char: "✦", cls: "star" },
+        { char: "·", cls: "light" }
+      ];
+      const count = window.innerWidth < 640 ? 22 : 34;
+
+      for (let i = 0; i < count; i++) {
+        const s = document.createElement("span");
+        const pick = symbols[i % symbols.length];
+        s.className = `snowflake ${pick.cls}`;
+        s.textContent = pick.char;
+        s.style.left = `${Math.random() * 100}%`;
+        s.style.fontSize = `${pick.char === "•" || pick.char === "·" ? (10 + Math.random() * 12) : (10 + Math.random() * 10)}px`;
+        const fallDur = 12 + Math.random() * 14;
+        const swayDur = 3.5 + Math.random() * 3.5;
+        s.style.animationDuration = `${fallDur}s, ${swayDur}s`;
+        s.style.animationDelay = `-${Math.random() * fallDur}s, -${Math.random() * swayDur}s`;
+        container.appendChild(s);
+      }
+    })();
+  </script>
+
+  <!-- Firebase App Logic -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
     import {
@@ -180,10 +366,10 @@
 
     function showAlert(msg, type = "info") {
       alertBox.textContent = msg;
-      alertBox.className = "mb-4 p-3 rounded-xl text-sm font-medium " + (
-        type === "error" ? "bg-rose-50 text-rose-700 border border-rose-200" :
-        type === "success" ? "bg-emerald-50 text-emerald-700 border border-emerald-200" :
-        "bg-indigo-50 text-indigo-700 border border-indigo-200"
+      alertBox.className = "mb-4 px-4 py-3 rounded-2xl text-xs sm:text-sm font-medium pop-in " + (
+        type === "error" ? "bg-[#F8EAE6] text-[#9B4C3C] border border-[#E7C6BD]" :
+        type === "success" ? "bg-[#EEF2EA] text-[#4E6142] border border-[#CFD9C7]" :
+        "bg-[#F3ECE2] text-[#6B5140] border border-[#DFD2C1]"
       );
       alertBox.classList.remove("hidden");
       clearTimeout(window.__alertTimer);
@@ -289,7 +475,7 @@
       state.nickname = nickname;
       state.secretHintLoaded = false;
 
-      el("badgeText").textContent = `ห้อง: ${roomCode} | ชื่อ: ${nickname}`;
+      el("badgeText").textContent = `ห้อง ${roomCode} • ${nickname}`;
       el("userBadge").classList.remove("hidden");
 
       const roomRef = doc(db, "rooms", roomCode);
@@ -358,7 +544,6 @@
           tx.update(myRef, { pickedBoxId: targetOwnerId });
         });
 
-        // ตรวจสอบว่าครบทุกคนหรือยัง
         const updatedPicked = state.players.filter(p => p.id === state.playerId || p.pickedBoxId).length;
         if (updatedPicked === state.players.length) {
           await updateDoc(roomRef, { phase: "reveal" });
@@ -410,10 +595,14 @@
         el("hintProgress").textContent = `ส่งแล้ว ${submittedCount}/${state.players.length} คน`;
 
         el("hintPlayerList").innerHTML = state.players.map(p => `
-          <li class="flex items-center justify-between px-3 py-2 rounded-lg border ${p.hintSubmitted ? 'bg-emerald-50 border-emerald-200' : 'bg-slate-50 border-slate-200'}">
-            <span>${p.nickname} ${p.id === state.roomData.hostId ? '👑' : ''}</span>
-            <span class="text-xs font-medium ${p.hintSubmitted ? 'text-emerald-700' : 'text-slate-500'}">
-              ${p.hintSubmitted ? 'ส่งแล้ว' : 'รอพิมพ์...'}
+          <li class="flex items-center justify-between px-3.5 py-2.5 rounded-2xl border ${
+            p.hintSubmitted
+              ? 'bg-[#EEF2EA] border-[#CFD9C7] text-[#4A5B3E]'
+              : 'bg-[#FAF5EE] border-[#E8DEC9] text-[#6E5644]'
+          }">
+            <span class="truncate pr-2 font-medium">${p.nickname} ${p.id === state.roomData.hostId ? '👑' : ''}</span>
+            <span class="text-[11px] font-medium shrink-0 ${p.hintSubmitted ? 'text-[#5A6E4B]' : 'text-[#9A806C]'}">
+              ${p.hintSubmitted ? '✓ ส่งแล้ว' : 'รอพิมพ์...'}
             </span>
           </li>
         `).join("");
@@ -422,7 +611,8 @@
         const canStart = isHost && state.players.length >= 2 && submittedCount === state.players.length;
         el("hostStartPickWrap").classList.toggle("hidden", !isHost);
         el("startPickBtn").disabled = !canStart;
-        el("startPickBtn").classList.toggle("opacity-50", !canStart);
+        el("startPickBtn").classList.toggle("opacity-45", !canStart);
+        el("startPickBtn").classList.toggle("cursor-not-allowed", !canStart);
       }
 
       if (phase === "pick") {
@@ -442,16 +632,19 @@
 
           return `
             <button data-owner="${ownerId}" ${disabled ? "disabled" : ""}
-              class="envelope-card p-5 rounded-2xl border-2 text-center ${
-                isMyPick ? 'bg-indigo-600 border-indigo-700 text-white' :
-                isTaken ? 'bg-slate-100 border-slate-200 text-slate-400' :
-                isMine ? 'bg-amber-50 border-amber-200 text-amber-700' :
-                'bg-rose-50 hover:bg-rose-100 border-rose-200 text-rose-800'
+              class="envelope-card p-4 sm:p-5 rounded-3xl border-2 text-center ${
+                isMyPick
+                  ? 'bg-[#8B6B53] border-[#6E523E] text-[#FFFBF5] shadow-md'
+                  : isTaken
+                    ? 'bg-[#F2ECE4] border-[#E4DBCF] text-[#AFA090] cursor-not-allowed'
+                    : isMine
+                      ? 'bg-[#FAF2E1] border-[#E6CFA5] text-[#8E6A3A] cursor-not-allowed'
+                      : 'bg-[#FFF9F2] hover:bg-[#F7EBE0] border-[#E6D5C1] text-[#5C4332]'
               }">
-              <div class="text-3xl mb-2">${isMyPick ? '✅' : isTaken ? '📭' : '📬'}</div>
-              <div class="font-semibold text-sm">กล่องที่ ${idx + 1}</div>
-              <div class="text-xs mt-1">
-                ${isMyPick ? 'กล่องที่คุณเลือก' : isTaken ? 'ถูกเลือกแล้ว' : isMine ? 'ของตัวเอง (ห้ามเลือก)' : 'กดเพื่อเลือก'}
+              <div class="text-3xl sm:text-4xl mb-2">${isMyPick ? '🎁' : isTaken ? '📭' : isMine ? '🍪' : '📬'}</div>
+              <div class="font-semibold text-xs sm:text-sm">กล่องที่ ${idx + 1}</div>
+              <div class="text-[11px] mt-1 leading-tight opacity-90">
+                ${isMyPick ? 'กล่องที่คุณเลือก' : isTaken ? 'ถูกเลือกแล้ว' : isMine ? 'ของตัวเอง (ข้ามนะ)' : 'กดเพื่อเลือก'}
               </div>
             </button>
           `;
@@ -462,10 +655,14 @@
         });
 
         el("pickPlayerList").innerHTML = state.players.map(p => `
-          <li class="flex items-center justify-between px-3 py-2 rounded-lg border ${p.pickedBoxId ? 'bg-emerald-50 border-emerald-200' : 'bg-slate-50 border-slate-200'}">
-            <span>${p.nickname}</span>
-            <span class="text-xs font-medium ${p.pickedBoxId ? 'text-emerald-700' : 'text-slate-500'}">
-              ${p.pickedBoxId ? 'เลือกแล้ว' : 'กำลังเลือก...'}
+          <li class="flex items-center justify-between px-3.5 py-2.5 rounded-2xl border ${
+            p.pickedBoxId
+              ? 'bg-[#EEF2EA] border-[#CFD9C7] text-[#4A5B3E]'
+              : 'bg-[#FAF5EE] border-[#E8DEC9] text-[#6E5644]'
+          }">
+            <span class="truncate pr-2 font-medium">${p.nickname}</span>
+            <span class="text-[11px] font-medium shrink-0 ${p.pickedBoxId ? 'text-[#5A6E4B]' : 'text-[#9A806C]'}">
+              ${p.pickedBoxId ? '✓ เลือกแล้ว' : 'กำลังเลือก...'}
             </span>
           </li>
         `).join("");
