@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ระบบจับบัดดี้ - Buddy Hint Matching</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Prompt', sans-serif; }
+    .envelope-card { transition: transform 0.2s ease, box-shadow 0.2s ease; }
+    .envelope-card:hover:not(:disabled) { transform: translateY(-4px); }
+    @keyframes popIn {
+      0% { transform: scale(0.92); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .pop-in { animation: popIn 0.35s ease-out forwards; }
+  </style>
+</head>
+<body class="bg-gradient-to-br from-indigo-50 via-white to-rose-50 min-h-screen text-slate-800">
+  <div class="max-w-3xl mx-auto px-4 py-8">
+    <!-- Header -->
+    <header class="text-center mb-8">
+      <h1 class="text-3xl font-bold text-indigo-700">💌 ระบบจับบัดดี้</h1>
+      <p class="text-sm text-slate-500 mt-1">พิมพ์คำใบ้ เลือกกล่องจดหมาย และเปิดซองลับเฉพาะตัวเอง</p>
+      <div id="userBadge" class="hidden mt-3 inline-flex items-center gap-2 bg-white border border-indigo-100 rounded-full px-4 py-1.5 text-sm shadow-sm">
+        <span id="badgeText" class="font-medium text-indigo-700"></span>
+        <button id="logoutBtn" class="text-xs text-rose-600 hover:underline ml-2">ออกจากห้อง</button>
+      </div>
+    </header>
+
+    <!-- Notification -->
+    <div id="alertBox" class="hidden mb-4 p-3 rounded-xl text-sm font-medium"></div>
+
+    <!-- Phase 0: Join / Create Room -->
+    <section id="authSection" class="bg-white rounded-2xl shadow-sm border border-slate-100 p-6 pop-in">
+      <h2 class="text-lg font-semibold mb-4">เข้าร่วมหรือสร้างห้อง</h2>
+      <div class="space-y-4">
+        <div>
+          <label class="block text-sm font-medium text-slate-700 mb-1">รหัสห้อง (6 ตัวอักษร เช่น A1B2C3)</label>
+          <div class="flex gap-2">
+            <input id="roomCodeInput" type="text" maxlength="10" placeholder="กรอกรหัสห้อง หรือกดสุ่ม"
+              class="flex-1 uppercase border border-slate-300 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-400">
+            <button id="genCodeBtn" type="button"
+              class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-4 py-2 rounded-xl text-sm font-medium">
+              สุ่มรหัส
+            </button>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-1">ชื่อเล่นของคุณ</label>
+            <input id="nicknameInput" type="text" maxlength="24" placeholder="เช่น นนท์, มิ้นท์"
+              class="w-full border border-slate-300 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-400">
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-1">PIN 4 หลัก (ไว้กันคนอื่นแอบเข้า)</label>
+            <input id="pinInput" type="password" inputmode="numeric" maxlength="4" placeholder="เช่น 1234"
+              class="w-full border border-slate-300 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-400">
+          </div>
+        </div>
+        <button id="enterRoomBtn"
+          class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2.5 rounded-xl transition">
+          เข้าสู่ห้องจับบัดดี้
+        </button>
+      </div>
+    </section>
+
+    <!-- Phase 1: Submit Hint -->
+    <section id="hintSection" class="hidden bg-white rounded-2xl shadow-sm border border-slate-100 p-6 pop-in">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+        <h2 class="text-lg font-semibold">ขั้นตอนที่ 1: พิมพ์คำใบ้ของคุณ</h2>
+        <span id="hintProgress" class="text-xs font-medium bg-indigo-50 text-indigo-700 px-3 py-1 rounded-full"></span>
+      </div>
+
+      <p class="text-sm text-slate-600 mb-3">คำใบ้นี้จะถูกซ่อนไว้ จนกว่าทุกคนจะส่งครบและเลือกกล่องจดหมายเสร็จ</p>
+      <textarea id="hintInput" rows="3" maxlength="300" placeholder="พิมพ์คำใบ้เกี่ยวกับตัวคุณ เช่น ชอบดื่มชาไทย สีโปรดคือสีเขียว..."
+        class="w-full border border-slate-300 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-400"></textarea>
+      <div class="flex items-center justify-between mt-3">
+        <span id="hintSavedStatus" class="text-xs text-emerald-600 font-medium"></span>
+        <button id="saveHintBtn"
+          class="bg-indigo-600 hover:bg-indigo-700 text-white px-5 py-2 rounded-xl text-sm font-semibold">
+          บันทึกคำใบ้
+        </button>
+      </div>
+
+      <hr class="my-5 border-slate-100" />
+      <h3 class="text-sm font-semibold text-slate-700 mb-2">รายชื่อคนในห้อง</h3>
+      <ul id="hintPlayerList" class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm"></ul>
+
+      <div id="hostStartPickWrap" class="hidden mt-5 pt-4 border-t border-slate-100 text-center">
+        <button id="startPickBtn"
+          class="bg-rose-600 hover:bg-rose-700 text-white px-6 py-2.5 rounded-xl text-sm font-semibold shadow-sm">
+          🔒 ปิดรับคำใบ้และเปิดกล่องจดหมายให้ทุกคนเลือก
+        </button>
+        <p class="text-xs text-slate-400 mt-2">ต้องมีผู้เล่นอย่างน้อย 2 คน และทุกคนส่งคำใบ้ครบแล้ว</p>
+      </div>
+    </section>
+
+    <!-- Phase 2: Pick Mailbox -->
+    <section id="pickSection" class="hidden bg-white rounded-2xl shadow-sm border border-slate-100 p-6 pop-in">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+        <h2 class="text-lg font-semibold">ขั้นตอนที่ 2: เลือกกล่องจดหมาย</h2>
+        <span id="pickProgress" class="text-xs font-medium bg-rose-50 text-rose-700 px-3 py-1 rounded-full"></span>
+      </div>
+      <p id="pickInstruction" class="text-sm text-slate-600 mb-4">
+        เลือกได้ 1 กล่อง (ระบบจะป้องกันไม่ให้เลือกกล่องของตัวเอง) เมื่อทุกคนเลือกครบแล้วจึงจะเปิดซองพร้อมกันได้
+      </p>
+
+      <div id="mailboxGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-4"></div>
+
+      <hr class="my-5 border-slate-100" />
+      <h3 class="text-sm font-semibold text-slate-700 mb-2">สถานะการเลือก</h3>
+      <ul id="pickPlayerList" class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm"></ul>
+    </section>
+
+    <!-- Phase 3: Reveal Secret Hint -->
+    <section id="revealSection" class="hidden bg-white rounded-2xl shadow-sm border border-slate-100 p-6 text-center pop-in">
+      <h2 class="text-xl font-bold text-indigo-700 mb-1">🎉 ทุกคนเลือกกล่องครบแล้ว!</h2>
+      <p class="text-sm text-slate-500 mb-6">กดเปิดซองด้านล่างเพื่อดูคำใบ้ของคุณ (ห้ามให้คนอื่นแอบดูหน้าจอนะ!)</p>
+
+      <div id="envelopeClosed" class="max-w-sm mx-auto bg-gradient-to-br from-rose-100 to-indigo-100 border-2 border-dashed border-indigo-300 rounded-2xl p-8">
+        <div class="text-5xl mb-3">✉️</div>
+        <button id="openEnvelopeBtn"
+          class="bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-2.5 rounded-xl font-semibold shadow">
+          เปิดซองจดหมายลับ
+        </button>
+      </div>
+
+      <div id="envelopeOpened" class="hidden max-w-md mx-auto bg-amber-50 border border-amber-200 rounded-2xl p-6 pop-in">
+        <p class="text-xs font-semibold uppercase tracking-wide text-amber-700 mb-2">คำใบ้ที่คุณจับได้</p>
+        <p id="secretHintText" class="text-lg font-medium text-slate-800 whitespace-pre-wrap leading-relaxed"></p>
+        <button id="hideEnvelopeBtn"
+          class="mt-5 bg-slate-800 hover:bg-slate-900 text-white px-5 py-2 rounded-xl text-sm font-medium">
+          🙈 ซ่อนคำใบ้
+        </button>
+      </div>
+    </section>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getFirestore, doc, setDoc, getDoc, updateDoc, onSnapshot,
+      collection, serverTimestamp, runTransaction
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    // =========================================================
+    // 1) นำ firebaseConfig จากโปรเจกต์ Firebase ของคุณมาวางที่นี่
+    // =========================================================
+    const firebaseConfig = {
+      apiKey: "YOUR_API_KEY",
+      authDomain: "YOUR_PROJECT.firebaseapp.com",
+      projectId: "YOUR_PROJECT_ID",
+      storageBucket: "YOUR_PROJECT.appspot.com",
+      messagingSenderId: "YOUR_SENDER_ID",
+      appId: "YOUR_APP_ID"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    // State
+    let state = {
+      roomCode: null,
+      playerId: null,
+      nickname: null,
+      roomData: null,
+      players: [],
+      unsubRoom: null,
+      unsubPlayers: null,
+      secretHintLoaded: false
+    };
+
+    // Elements
+    const el = (id) => document.getElementById(id);
+    const alertBox = el("alertBox");
+    const authSection = el("authSection");
+    const hintSection = el("hintSection");
+    const pickSection = el("pickSection");
+    const revealSection = el("revealSection");
+
+    function showAlert(msg, type = "info") {
+      alertBox.textContent = msg;
+      alertBox.className = "mb-4 p-3 rounded-xl text-sm font-medium " + (
+        type === "error" ? "bg-rose-50 text-rose-700 border border-rose-200" :
+        type === "success" ? "bg-emerald-50 text-emerald-700 border border-emerald-200" :
+        "bg-indigo-50 text-indigo-700 border border-indigo-200"
+      );
+      alertBox.classList.remove("hidden");
+      clearTimeout(window.__alertTimer);
+      window.__alertTimer = setTimeout(() => alertBox.classList.add("hidden"), 4500);
+    }
+
+    function randomRoomCode() {
+      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+      return Array.from({ length: 6 }, () => chars[Math.floor(Math.random() * chars.length)]).join("");
+    }
+
+    async function hashPin(pin, roomCode, nickname) {
+      const data = new TextEncoder().encode(`${roomCode}:${nickname.toLowerCase()}:${pin}`);
+      const buf = await crypto.subtle.digest("SHA-256", data);
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+    }
+
+    function normalizeId(nickname) {
+      return encodeURIComponent(nickname.trim().toLowerCase()).replace(/%/g, "_");
+    }
+
+    function shuffle(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    // UI Helpers
+    el("genCodeBtn").onclick = () => { el("roomCodeInput").value = randomRoomCode(); };
+
+    el("logoutBtn").onclick = () => {
+      if (state.unsubRoom) state.unsubRoom();
+      if (state.unsubPlayers) state.unsubPlayers();
+      localStorage.removeItem("buddySession");
+      state = { roomCode: null, playerId: null, nickname: null, roomData: null, players: [], unsubRoom: null, unsubPlayers: null, secretHintLoaded: false };
+      renderPhase();
+    };
+
+    // Enter / Create Room
+    el("enterRoomBtn").onclick = async () => {
+      const roomCode = el("roomCodeInput").value.trim().toUpperCase();
+      const nickname = el("nicknameInput").value.trim();
+      const pin = el("pinInput").value.trim();
+
+      if (!roomCode || roomCode.length < 3) return showAlert("กรุณากรอกรหัสห้องให้ถูกต้อง", "error");
+      if (!nickname) return showAlert("กรุณากรอกชื่อเล่นของคุณ", "error");
+      if (!/^\d{4}$/.test(pin)) return showAlert("กรุณาตั้ง PIN เป็นตัวเลข 4 หลัก", "error");
+
+      const playerId = normalizeId(nickname);
+      const pinHash = await hashPin(pin, roomCode, nickname);
+
+      try {
+        const roomRef = doc(db, "rooms", roomCode);
+        const roomSnap = await getDoc(roomRef);
+
+        if (!roomSnap.exists()) {
+          await setDoc(roomRef, {
+            code: roomCode,
+            phase: "hint",
+            hostId: playerId,
+            boxOrder: [],
+            createdAt: serverTimestamp()
+          });
+        }
+
+        const playerRef = doc(db, "rooms", roomCode, "players", playerId);
+        const playerSnap = await getDoc(playerRef);
+
+        if (playerSnap.exists()) {
+          if (playerSnap.data().pinHash !== pinHash) {
+            return showAlert("ชื่อเล่นนี้มีคนใช้แล้ว หรือ PIN ไม่ถูกต้อง", "error");
+          }
+        } else {
+          if (roomSnap.exists() && roomSnap.data().phase !== "hint") {
+            return showAlert("ห้องนี้เริ่มเลือกกล่องแล้ว ไม่สามารถเข้าร่วมเพิ่มได้", "error");
+          }
+          await setDoc(playerRef, {
+            nickname,
+            pinHash,
+            hintSubmitted: false,
+            pickedBoxId: null,
+            joinedAt: serverTimestamp()
+          });
+        }
+
+        localStorage.setItem("buddySession", JSON.stringify({ roomCode, playerId, nickname }));
+        connectRoom(roomCode, playerId, nickname);
+      } catch (err) {
+        console.error(err);
+        showAlert("เชื่อมต่อฐานข้อมูลไม่สำเร็จ กรุณาตรวจสอบ firebaseConfig และ Firestore Rules", "error");
+      }
+    };
+
+    function connectRoom(roomCode, playerId, nickname) {
+      if (state.unsubRoom) state.unsubRoom();
+      if (state.unsubPlayers) state.unsubPlayers();
+
+      state.roomCode = roomCode;
+      state.playerId = playerId;
+      state.nickname = nickname;
+      state.secretHintLoaded = false;
+
+      el("badgeText").textContent = `ห้อง: ${roomCode} | ชื่อ: ${nickname}`;
+      el("userBadge").classList.remove("hidden");
+
+      const roomRef = doc(db, "rooms", roomCode);
+      state.unsubRoom = onSnapshot(roomRef, (snap) => {
+        if (!snap.exists()) return;
+        state.roomData = snap.data();
+        renderPhase();
+      });
+
+      const playersRef = collection(db, "rooms", roomCode, "players");
+      state.unsubPlayers = onSnapshot(playersRef, (snap) => {
+        state.players = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        renderPhase();
+      });
+    }
+
+    // Save Hint
+    el("saveHintBtn").onclick = async () => {
+      const text = el("hintInput").value.trim();
+      if (!text) return showAlert("กรุณาพิมพ์คำใบ้ก่อนบันทึก", "error");
+      try {
+        await setDoc(doc(db, "rooms", state.roomCode, "hints", state.playerId), {
+          text,
+          updatedAt: serverTimestamp()
+        });
+        await updateDoc(doc(db, "rooms", state.roomCode, "players", state.playerId), {
+          hintSubmitted: true
+        });
+        el("hintSavedStatus").textContent = "✓ บันทึกคำใบ้แล้ว";
+        showAlert("บันทึกคำใบ้เรียบร้อย รอเพื่อนส่งให้ครบนะ", "success");
+      } catch (err) {
+        console.error(err);
+        showAlert("บันทึกคำใบ้ไม่สำเร็จ", "error");
+      }
+    };
+
+    // Host starts Picking Phase
+    el("startPickBtn").onclick = async () => {
+      const allReady = state.players.length >= 2 && state.players.every(p => p.hintSubmitted);
+      if (!allReady) return showAlert("ต้องมีอย่างน้อย 2 คน และทุกคนต้องส่งคำใบ้ครบก่อน", "error");
+      const shuffledIds = shuffle(state.players.map(p => p.id));
+      await updateDoc(doc(db, "rooms", state.roomCode), {
+        phase: "pick",
+        boxOrder: shuffledIds
+      });
+    };
+
+    // Pick a Mailbox
+    async function pickMailbox(targetOwnerId) {
+      if (targetOwnerId === state.playerId) {
+        return showAlert("ไม่สามารถเลือกกล่องจดหมายของตัวเองได้!", "error");
+      }
+      const roomRef = doc(db, "rooms", state.roomCode);
+      const myRef = doc(db, "rooms", state.roomCode, "players", state.playerId);
+
+      try {
+        await runTransaction(db, async (tx) => {
+          const mySnap = await tx.get(myRef);
+          if (mySnap.data().pickedBoxId) {
+            throw new Error("คุณเลือกกล่องไปแล้ว");
+          }
+          const takenByOther = state.players.some(p => p.pickedBoxId === targetOwnerId);
+          if (takenByOther) {
+            throw new Error("กล่องนี้มีคนเลือกไปแล้ว กรุณาเลือกกล่องอื่น");
+          }
+          tx.update(myRef, { pickedBoxId: targetOwnerId });
+        });
+
+        // ตรวจสอบว่าครบทุกคนหรือยัง
+        const updatedPicked = state.players.filter(p => p.id === state.playerId || p.pickedBoxId).length;
+        if (updatedPicked === state.players.length) {
+          await updateDoc(roomRef, { phase: "reveal" });
+        }
+      } catch (err) {
+        showAlert(err.message || "เลือกกล่องไม่สำเร็จ", "error");
+      }
+    }
+
+    // Reveal Envelope
+    el("openEnvelopeBtn").onclick = async () => {
+      const me = state.players.find(p => p.id === state.playerId);
+      if (!me || !me.pickedBoxId) return;
+      try {
+        const hintSnap = await getDoc(doc(db, "rooms", state.roomCode, "hints", me.pickedBoxId));
+        el("secretHintText").textContent = hintSnap.exists() ? hintSnap.data().text : "ไม่พบคำใบ้";
+        el("envelopeClosed").classList.add("hidden");
+        el("envelopeOpened").classList.remove("hidden");
+      } catch (err) {
+        console.error(err);
+        showAlert("เปิดซองจดหมายไม่สำเร็จ", "error");
+      }
+    };
+
+    el("hideEnvelopeBtn").onclick = () => {
+      el("envelopeOpened").classList.add("hidden");
+      el("envelopeClosed").classList.remove("hidden");
+    };
+
+    // Render current phase
+    function renderPhase() {
+      authSection.classList.add("hidden");
+      hintSection.classList.add("hidden");
+      pickSection.classList.add("hidden");
+      revealSection.classList.add("hidden");
+
+      if (!state.roomCode || !state.roomData) {
+        el("userBadge").classList.add("hidden");
+        authSection.classList.remove("hidden");
+        return;
+      }
+
+      const phase = state.roomData.phase;
+      const me = state.players.find(p => p.id === state.playerId);
+
+      if (phase === "hint") {
+        hintSection.classList.remove("hidden");
+        const submittedCount = state.players.filter(p => p.hintSubmitted).length;
+        el("hintProgress").textContent = `ส่งแล้ว ${submittedCount}/${state.players.length} คน`;
+
+        el("hintPlayerList").innerHTML = state.players.map(p => `
+          <li class="flex items-center justify-between px-3 py-2 rounded-lg border ${p.hintSubmitted ? 'bg-emerald-50 border-emerald-200' : 'bg-slate-50 border-slate-200'}">
+            <span>${p.nickname} ${p.id === state.roomData.hostId ? '👑' : ''}</span>
+            <span class="text-xs font-medium ${p.hintSubmitted ? 'text-emerald-700' : 'text-slate-500'}">
+              ${p.hintSubmitted ? 'ส่งแล้ว' : 'รอพิมพ์...'}
+            </span>
+          </li>
+        `).join("");
+
+        const isHost = state.playerId === state.roomData.hostId;
+        const canStart = isHost && state.players.length >= 2 && submittedCount === state.players.length;
+        el("hostStartPickWrap").classList.toggle("hidden", !isHost);
+        el("startPickBtn").disabled = !canStart;
+        el("startPickBtn").classList.toggle("opacity-50", !canStart);
+      }
+
+      if (phase === "pick") {
+        pickSection.classList.remove("hidden");
+        const pickedCount = state.players.filter(p => p.pickedBoxId).length;
+        el("pickProgress").textContent = `เลือกแล้ว ${pickedCount}/${state.players.length} คน`;
+
+        const boxOrder = state.roomData.boxOrder || [];
+        const takenSet = new Set(state.players.map(p => p.pickedBoxId).filter(Boolean));
+        const iPicked = Boolean(me?.pickedBoxId);
+
+        el("mailboxGrid").innerHTML = boxOrder.map((ownerId, idx) => {
+          const isTaken = takenSet.has(ownerId);
+          const isMine = ownerId === state.playerId;
+          const isMyPick = me?.pickedBoxId === ownerId;
+          const disabled = iPicked || isTaken || isMine;
+
+          return `
+            <button data-owner="${ownerId}" ${disabled ? "disabled" : ""}
+              class="envelope-card p-5 rounded-2xl border-2 text-center ${
+                isMyPick ? 'bg-indigo-600 border-indigo-700 text-white' :
+                isTaken ? 'bg-slate-100 border-slate-200 text-slate-400' :
+                isMine ? 'bg-amber-50 border-amber-200 text-amber-700' :
+                'bg-rose-50 hover:bg-rose-100 border-rose-200 text-rose-800'
+              }">
+              <div class="text-3xl mb-2">${isMyPick ? '✅' : isTaken ? '📭' : '📬'}</div>
+              <div class="font-semibold text-sm">กล่องที่ ${idx + 1}</div>
+              <div class="text-xs mt-1">
+                ${isMyPick ? 'กล่องที่คุณเลือก' : isTaken ? 'ถูกเลือกแล้ว' : isMine ? 'ของตัวเอง (ห้ามเลือก)' : 'กดเพื่อเลือก'}
+              </div>
+            </button>
+          `;
+        }).join("");
+
+        el("mailboxGrid").querySelectorAll("button[data-owner]").forEach(btn => {
+          btn.onclick = () => pickMailbox(btn.dataset.owner);
+        });
+
+        el("pickPlayerList").innerHTML = state.players.map(p => `
+          <li class="flex items-center justify-between px-3 py-2 rounded-lg border ${p.pickedBoxId ? 'bg-emerald-50 border-emerald-200' : 'bg-slate-50 border-slate-200'}">
+            <span>${p.nickname}</span>
+            <span class="text-xs font-medium ${p.pickedBoxId ? 'text-emerald-700' : 'text-slate-500'}">
+              ${p.pickedBoxId ? 'เลือกแล้ว' : 'กำลังเลือก...'}
+            </span>
+          </li>
+        `).join("");
+      }
+
+      if (phase === "reveal") {
+        revealSection.classList.remove("hidden");
+      }
+    }
+
+    // Restore session if present
+    const saved = localStorage.getItem("buddySession");
+    if (saved) {
+      try {
+        const s = JSON.parse(saved);
+        if (s.roomCode && s.playerId && s.nickname) {
+          connectRoom(s.roomCode, s.playerId, s.nickname);
+        }
+      } catch {}
+    }
+  </script>
+</body>
+</html>
