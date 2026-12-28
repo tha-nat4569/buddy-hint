@@ -1,4 +1,4 @@
-# 🎄 Buddy Hint (ระบบจับบัดดี้)
+# 🎄 Buddy Hint
 
 Live Demo: https://tha-nat4569.github.io/buddy-hint/
 
